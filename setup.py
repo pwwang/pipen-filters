@@ -1,15 +1,17 @@
 # -*- coding: utf-8 -*-
 """
-This will not be included in the distribution.
-The distribution is managed by poetry
-This file is kept only for
+This file is kept only for backward compatibility.
+The distribution is now managed by uv (see pyproject.toml).
+This file is used for:
 1. Github to index the dependents
-2. pip install -e .
+2. pip install -e . (for compatibility)
 
-Do NOT use this to install this package, unless you handled the dependencies
-by your self:
+For development with proper dependency management, use:
+  uv sync
+  uv run pytest
 
-pip install git+https://...
+For building/installing via pip:
+  pip install -e .
 """
 from setuptools import setup
 
