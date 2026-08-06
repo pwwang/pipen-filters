@@ -2022,7 +2022,6 @@ wheels = [
 
 [[package]]
 name = "pipen-filters"
-version = "1.1.2"
 source = { editable = "." }
 dependencies = [
     { name = "pipen" },
@@ -2060,7 +2059,7 @@ requires-dist = [
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0.0" },
     { name = "python-slugify", marker = "extra == 'dev'", specifier = ">=8.0.0" },
 ]
-provides-extras = ["docs", "dev"]
+provides-extras = ["dev", "docs"]
 
 [[package]]
 name = "platformdirs"
