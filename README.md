@@ -1,7 +1,11 @@
+<div align="center">
+
 <img src="docs/pipen-filters.png" align="center" width="200px"/>
+
+<p>Add a set of useful filters for <a href="https://github.com/pwwang/pipen" target="_blank">pipen</a> templates.</p>
+</div>
 <hr />
 
-Add a set of useful filters for [pipen][1] templates.
 
 These filters can be used for both liquid and jinja2 templating in pipen.
 
