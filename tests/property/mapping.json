@@ -1,0 +1,45 @@
+{
+ "repo": "pipen-filters",
+ "tests": [
+  {
+   "nodeid": "tests/property/test_paths.py::test_as_path_uses_string_conversion",
+   "invariant": "as_path(x) is always equivalent to PanPath(str(x)) for strings, PathLike and str-only objects (including cloud URIs), and is idempotent.",
+   "primary_fix": "8d489764d1ae20628df8af8f5a3d451866bc4cbc",
+   "fix_commits": [
+    "8d489764d1ae20628df8af8f5a3d451866bc4cbc"
+   ],
+   "pre_fix_commit": "04735d36d54563d452a64fa2a46b1390ad82261c",
+   "demonstrated": "confirmed: FAILED at pre-fix 04735d36d5"
+  },
+  {
+   "nodeid": "tests/property/test_toml.py::test_toml_string_roundtrip_and_parse",
+   "invariant": "TOML string loading and dumping round-trip TOML-representable tables (including None via the null sentinel, unicode/dash keys and nested tables), agree across the toml/toml_dumps aliases, and parse spec-shaped TOML documents identically after re-dumping.",
+   "primary_fix": "8724d318d2895e5233dc705a1478efa4cef93414",
+   "fix_commits": [
+    "8724d318d2895e5233dc705a1478efa4cef93414"
+   ],
+   "pre_fix_commit": "cec4a07af28245edfdff9b73b5db2ab048e329f8",
+   "demonstrated": "confirmed: ERRORED at pre-fix cec4a07af2"
+  }
+ ],
+ "commits": [
+  {
+   "sha": "8d489764d1ae20628df8af8f5a3d451866bc4cbc",
+   "date": "2026-01-05",
+   "subject": "fix: ensure input is converted to string before creating PanPath",
+   "module": "pipen_filters/filters.py",
+   "kind": "code",
+   "test": "tests/property/test_paths.py::test_as_path_uses_string_conversion",
+   "reason": null
+  },
+  {
+   "sha": "8724d318d2895e5233dc705a1478efa4cef93414",
+   "date": "2021-11-11",
+   "subject": "\ud83d\udc7d\ufe0f Use `tomlkit` instead of `toml` due to issue #387 of toml",
+   "module": "pipen_filters/filters.py",
+   "kind": "code",
+   "test": "tests/property/test_toml.py::test_toml_string_roundtrip_and_parse",
+   "reason": null
+  }
+ ]
+}
