@@ -22,7 +22,7 @@ filters = "pipen_filters:PipenFilters"
 
 [project.optional-dependencies]
 docs = [
-    "mkdocs>=1.6.0",
+    "mkdocs>=1.6.0,<2",
     "mkdocs-rtd>=0.0.14",
     "pymdown-extensions>=10.8.1",
     "mkapi-fix>=0.1.1",
