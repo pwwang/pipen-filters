@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Invariants - pipen-filters</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="//use.fontawesome.com/releases/v5.8.1/css/all.css" rel="stylesheet" />
+        <link href="//use.fontawesome.com/releases/v5.8.1/css/v4-shims.css" rel="stylesheet" />
+        <link href="../css/mkapi-common.css" rel="stylesheet" />
+        <link href="../style.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Invariants";
+        var mkdocs_page_input_path = "invariants.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.configure({ ignoreUnescapedHTML: true }); hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="..">
+          <img src="../pipen-filters.png" class="logo" alt="Logo"/>
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="nav-scrollable-wrapper">
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption"><span class="caption-text">API</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="#">pipen_filters</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../api/pipen_filters/">pipen_filters</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../api/pipen_filters.filters/">pipen_filters.filters</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">pipen-filters</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Invariants</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/pwwang/pipen-filters/edit/master/docs/invariants.md">Edit on pwwang/pipen-filters</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h2 id="implicit-invariants-pipen-filters">Implicit invariants — <code>pipen-filters</code></h2>
+<p>Scope: <code>pipen-filters</code> template helper functions. These run inside every pipen template render and are prime candidates for memoization; <code>config</code> and <code>squote</code> contain counterexamples.</p>
+<p>Status legend: <strong>proven</strong> = step-by-step argument from cited lines (plus tests where noted); <strong>argued-only</strong> = argued from cited lines and/or a bounded hypothesis search, not a proof; <strong>counterexample found</strong> = minimized failing case saved as an <code>xfail</code> test in <code>tests/test_invariants.py</code>; <strong>unverified</strong> = not established.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Invariant</th>
+<th>Location</th>
+<th>Status</th>
+<th>Opt-relevant</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>INV-1</td>
+<td><code>config(x, loader=None)</code> parses a non-file string as TOML when <code>loader</code> is omitted (docstring)</td>
+<td><code>pipen_filters/filters.py:602-628</code></td>
+<td>counterexample found</td>
+<td>YES — callers may cache/assume TOML default; current code raises</td>
+<td>Argument: docstring says 'if x is a string and is not a file path, then x will be loaded as a toml string if loader is not specified' (610-611), but lines 621-626 only handle <code>loader == 'toml'</code> or <code>'json'</code> and otherwise <code>raise ValueError(f'Unknown loader: {loader}')</code> with <code>loader=None</code>. Minimized <code>xfail</code> test <code>test_config_nonfile_string_defaults_to_toml</code> (<code>config('a = 1')</code>).</td>
+</tr>
+<tr>
+<td>INV-2</td>
+<td><code>squote(var)</code> always produces a single-quoted literal</td>
+<td><code>pipen_filters/filters.py:502-517</code></td>
+<td>counterexample found</td>
+<td>No — output quoting correctness in rendered scripts</td>
+<td>Argument: implementation is <code>repr(str(var))</code> (517); Python <code>repr</code> switches to double quotes when the string contains a single quote. <code>squote("it's")</code> returns <code>"it's"</code> (double-quoted); minimized <code>xfail</code> test <code>test_squote_always_single_quoted</code>.</td>
+</tr>
+<tr>
+<td>INV-3</td>
+<td><code>filename(p) + ext(p) == basename(p)</code> for ordinary basenames (no <code>ignore</code> list)</td>
+<td><code>pipen_filters/filters.py:75-99, 149-177, 179-200, 271-292</code></td>
+<td>proven</td>
+<td>No</td>
+<td>Argument: <code>_splitexit</code> with empty ignore is exactly <code>os.path.splitext(str(p))</code> (93-95); <code>filename</code> takes <code>basename(_splitexit(...)[0])</code> (292) and <code>ext</code> takes the extension with dot (200); <code>os.path.splitext</code> satisfies <code>head + tail == original</code>, and taking <code>name</code> only removes the directory prefix present equally in both sides. Passing hypothesis test <code>test_filename_plus_ext_is_basename</code> (100 examples).</td>
+</tr>
+<tr>
+<td>INV-4</td>
+<td><code>ext0(p) == ext(p)[1:]</code> and <code>ext(p)</code> is either empty or starts with <code>.</code></td>
+<td><code>pipen_filters/filters.py:203-224</code></td>
+<td>proven</td>
+<td>No</td>
+<td>Argument: <code>ext0</code> literally returns <code>ext(...)[1:]</code> (224); <code>os.path.splitext</code> extensions either start with <code>.</code> or are empty (Python library contract) and <code>_splitexit</code> only swaps between split results. Covered by passing test <code>test_ext0_is_ext_without_dot</code>.</td>
+</tr>
+<tr>
+<td>INV-5</td>
+<td><code>isempty(p, ignore_ws=True)</code> reads the whole text and strips whitespace; a non-file returns <code>nonfile_as_empty</code></td>
+<td><code>pipen_filters/filters.py:458-481</code></td>
+<td>proven</td>
+<td>No</td>
+<td>Argument: lines 474-476 return <code>nonfile_as_empty</code> if not a file; 478-479 compare <code>getsize == 0</code> when not ignoring whitespace; 481 return <code>read_text().strip() == ''</code>. Deterministic tests in <code>test_isempty_whitespace</code>.</td>
+</tr>
+<tr>
+<td>INV-6</td>
+<td><code>glob</code> returns a sorted list of string paths</td>
+<td><code>pipen_filters/filters.py:631-644</code></td>
+<td>proven</td>
+<td>No</td>
+<td>Argument: line 643 wraps <code>sorted([str(p) for p in PanPath(...).glob(...)])</code>. Deterministic test <code>test_glob_sorted</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="details">Details</h3>
+<h4 id="inv-1">INV-1</h4>
+<ul>
+<li>Invariant: <code>config(x, loader=None)</code> parses a non-file string as TOML when <code>loader</code> is omitted (docstring)</li>
+<li>Location: <code>pipen_filters/filters.py:602-628</code></li>
+<li>Status: <strong>counterexample found</strong></li>
+<li>Optimization relevance: YES — callers may cache/assume TOML default; current code raises</li>
+<li>Evidence: Argument: docstring says 'if x is a string and is not a file path, then x will be loaded as a toml string if loader is not specified' (610-611), but lines 621-626 only handle <code>loader == 'toml'</code> or <code>'json'</code> and otherwise <code>raise ValueError(f'Unknown loader: {loader}')</code> with <code>loader=None</code>. Minimized <code>xfail</code> test <code>test_config_nonfile_string_defaults_to_toml</code> (<code>config('a = 1')</code>).</li>
+</ul>
+<h4 id="inv-2">INV-2</h4>
+<ul>
+<li>Invariant: <code>squote(var)</code> always produces a single-quoted literal</li>
+<li>Location: <code>pipen_filters/filters.py:502-517</code></li>
+<li>Status: <strong>counterexample found</strong></li>
+<li>Optimization relevance: No — output quoting correctness in rendered scripts</li>
+<li>Evidence: Argument: implementation is <code>repr(str(var))</code> (517); Python <code>repr</code> switches to double quotes when the string contains a single quote. <code>squote("it's")</code> returns <code>"it's"</code> (double-quoted); minimized <code>xfail</code> test <code>test_squote_always_single_quoted</code>.</li>
+</ul>
+<h4 id="inv-3">INV-3</h4>
+<ul>
+<li>Invariant: <code>filename(p) + ext(p) == basename(p)</code> for ordinary basenames (no <code>ignore</code> list)</li>
+<li>Location: <code>pipen_filters/filters.py:75-99, 149-177, 179-200, 271-292</code></li>
+<li>Status: <strong>proven</strong></li>
+<li>Optimization relevance: No</li>
+<li>Evidence: Argument: <code>_splitexit</code> with empty ignore is exactly <code>os.path.splitext(str(p))</code> (93-95); <code>filename</code> takes <code>basename(_splitexit(...)[0])</code> (292) and <code>ext</code> takes the extension with dot (200); <code>os.path.splitext</code> satisfies <code>head + tail == original</code>, and taking <code>name</code> only removes the directory prefix present equally in both sides. Passing hypothesis test <code>test_filename_plus_ext_is_basename</code> (100 examples).</li>
+</ul>
+<h4 id="inv-4">INV-4</h4>
+<ul>
+<li>Invariant: <code>ext0(p) == ext(p)[1:]</code> and <code>ext(p)</code> is either empty or starts with <code>.</code></li>
+<li>Location: <code>pipen_filters/filters.py:203-224</code></li>
+<li>Status: <strong>proven</strong></li>
+<li>Optimization relevance: No</li>
+<li>Evidence: Argument: <code>ext0</code> literally returns <code>ext(...)[1:]</code> (224); <code>os.path.splitext</code> extensions either start with <code>.</code> or are empty (Python library contract) and <code>_splitexit</code> only swaps between split results. Covered by passing test <code>test_ext0_is_ext_without_dot</code>.</li>
+</ul>
+<h4 id="inv-5">INV-5</h4>
+<ul>
+<li>Invariant: <code>isempty(p, ignore_ws=True)</code> reads the whole text and strips whitespace; a non-file returns <code>nonfile_as_empty</code></li>
+<li>Location: <code>pipen_filters/filters.py:458-481</code></li>
+<li>Status: <strong>proven</strong></li>
+<li>Optimization relevance: No</li>
+<li>Evidence: Argument: lines 474-476 return <code>nonfile_as_empty</code> if not a file; 478-479 compare <code>getsize == 0</code> when not ignoring whitespace; 481 return <code>read_text().strip() == ''</code>. Deterministic tests in <code>test_isempty_whitespace</code>.</li>
+</ul>
+<h4 id="inv-6">INV-6</h4>
+<ul>
+<li>Invariant: <code>glob</code> returns a sorted list of string paths</li>
+<li>Location: <code>pipen_filters/filters.py:631-644</code></li>
+<li>Status: <strong>proven</strong></li>
+<li>Optimization relevance: No</li>
+<li>Evidence: Argument: line 643 wraps <code>sorted([str(p) for p in PanPath(...).glob(...)])</code>. Deterministic test <code>test_glob_sorted</code>.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  <div class="footer-notes">
+    <a href="https://github.com/pwwang/pipen-filters" title="Open repository in GitHub">Github Repo</a>
+    <div class="footer-sep"></div>Built with <a href="https://www.mkdocs.org/">MkDocs</a> using theme <a href="https://github.com/pwwang/mkdocs-rtd">mkdocs-rtd</a>.
+  </div>
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+    <script src="../js/version-select.js"></script>
+      <script src="../js/mkapi.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
