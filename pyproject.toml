@@ -22,7 +22,7 @@ filters = "pipen_filters:PipenFilters"
 
 [project.optional-dependencies]
 docs = [
-    "mkdocs>=1.6.0",
+    "mkdocs>=1.6.0,<2",
     "mkdocs-rtd>=0.0.14",
     "pymdown-extensions>=10.8.1",
     "mkapi-fix>=0.1.1",
@@ -38,6 +38,11 @@ dev = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.141.1",
+]
 
 [tool.pytest.ini_options]
 addopts = "-vv -W error::UserWarning --cov-config=.coveragerc --cov=pipen_filters --cov-report xml:.coverage.xml --cov-report term-missing"
