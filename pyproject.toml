@@ -28,6 +28,7 @@ docs = [
     "mkapi-fix>=0.1.1",
 ]
 dev = [
+    "hypothesis>=6,<7",
     "google-cloud-storage>=3.0.0",
     "pytest>=8.0.0",
     "pytest-cov>=5.0.0",
