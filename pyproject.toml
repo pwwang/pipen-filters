@@ -40,6 +40,11 @@ dev = [
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[dependency-groups]
+dev = [
+    "hypothesis>=6.141.1",
+]
+
 [tool.pytest.ini_options]
 addopts = "-vv -W error::UserWarning --cov-config=.coveragerc --cov=pipen_filters --cov-report xml:.coverage.xml --cov-report term-missing"
 console_output_style = "progress"
